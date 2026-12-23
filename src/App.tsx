@@ -47,20 +47,23 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [grid, setGrid] = useState({ rows: 1, cols: 1 })
 
+  const MIN_TILE = 12
+
   useEffect(() => {
     const updateGrid = () => {
       const w = window.innerWidth
-      const h = window.innerHeight - 130 // header + footer
+      const h = Math.max(200, window.innerHeight - 150) // header + footer + padding
       const tileCount = PER_PAGE
-      let best = { rows: 1, cols: tileCount, score: Infinity }
+      let best = null
       for (let r = 1; r <= tileCount; r++) {
         const c = Math.ceil(tileCount / r)
         const tileW = w / c
         const tileH = h / r
+        if (tileW < MIN_TILE || tileH < MIN_TILE) continue
         const score = Math.abs(tileW - tileH) / Math.max(tileW, tileH)
-        if (score < best.score) best = { rows: r, cols: c, score }
+        if (best == null || score < best.score) best = { rows: r, cols: c, score }
       }
-      setGrid(best)
+      setGrid(best ?? { rows: 1, cols: tileCount })
     }
     updateGrid()
     window.addEventListener('resize', updateGrid)
@@ -119,7 +122,7 @@ export default function App() {
       )}
 
       <main
-        className="flex-1 grid gap-[1px] p-0 overflow-hidden"
+        className="flex-1 grid gap-[1px] p-0 overflow-y-auto overflow-x-hidden"
         style={{
           gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
           gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
