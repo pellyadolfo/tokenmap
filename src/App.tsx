@@ -59,14 +59,18 @@ export default function App() {
       const w = el.clientWidth
       const h = el.clientHeight
       const tileCount = PER_PAGE
-      let best = null
+      let best: { rows: number; cols: number } | null = null
+      let bestScore = Infinity
       for (let r = 1; r <= tileCount; r++) {
         const c = Math.ceil(tileCount / r)
         const tileW = (w - GAP * (c - 1)) / c
         const tileH = (h - GAP * (r - 1)) / r
         if (tileW < MIN_TILE || tileH < MIN_TILE) continue
         const score = Math.abs(tileW - tileH) / Math.max(tileW, tileH)
-        if (best == null || score < best.score) best = { rows: r, cols: c, score }
+        if (score < bestScore) {
+          bestScore = score
+          best = { rows: r, cols: c }
+        }
       }
       setGrid(best ?? { rows: 1, cols: tileCount })
     }
