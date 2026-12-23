@@ -45,7 +45,7 @@ export default function App() {
   const [coins, setCoins] = useState<Coin[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [grid, setGrid] = useState({ rows: 1, cols: 1 })
+  const [grid, setGrid] = useState({ rows: 1, cols: 1, tileW: 0, tileH: 0 })
   const mainRef = useRef<HTMLDivElement>(null)
 
   const MIN_TILE = 12
@@ -56,13 +56,16 @@ export default function App() {
     const updateGrid = () => {
       const el = mainRef.current
       if (!el) return
-      const w = el.clientWidth
-      const h = el.clientHeight
+      const rect = el.getBoundingClientRect()
+      const w = rect.width
+      const h = rect.height
       const tileCount = PER_PAGE
+      const hardCapCols = Math.max(1, Math.floor(w / MIN_TILE))
       let best: { rows: number; cols: number } | null = null
       let bestScore = Infinity
       for (let r = 1; r <= tileCount; r++) {
-        const c = Math.ceil(tileCount / r)
+        const c = Math.min(Math.ceil(tileCount / r), hardCapCols)
+        if (c < 1) continue
         const tileW = (w - GAP * (c - 1)) / c
         const tileH = (h - GAP * (r - 1)) / r
         if (tileW < MIN_TILE || tileH < MIN_TILE) continue
@@ -72,7 +75,11 @@ export default function App() {
           best = { rows: r, cols: c }
         }
       }
-      setGrid(best ?? { rows: 1, cols: tileCount })
+      const rows = best?.rows ?? 1
+      const cols = best?.cols ?? tileCount
+      const tileW = (w - GAP * (cols - 1)) / cols
+      const tileH = (h - GAP * (rows - 1)) / rows
+      setGrid({ rows, cols, tileW, tileH })
     }
     updateGrid()
     window.addEventListener('resize', updateGrid)
@@ -134,8 +141,9 @@ export default function App() {
         ref={mainRef}
         className="flex-1 grid gap-[1px] p-0 overflow-hidden"
         style={{
-          gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
-          gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
+          width: '100%',
+          gridTemplateRows: `repeat(${grid.rows}, ${grid.tileH}px)`,
+          gridTemplateColumns: `repeat(${grid.cols}, ${grid.tileW}px)`,
         }}
       >
         {coins.map((c) => (

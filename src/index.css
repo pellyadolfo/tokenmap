@@ -103,10 +103,13 @@ body {
   display: grid;
   gap: 1px;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   height: 100%;
 }
 
 @media (max-width: 640px) {
-  .grid { gap: 1px; }
+  .grid { gap: 1px; width: 100%; max-width: 100%; }
   .title { font-size: clamp(15px, 3vw, 17px); }
 }
