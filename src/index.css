@@ -102,11 +102,11 @@ body {
 .grid {
   display: grid;
   gap: 1px;
-  padding: 12px;
+  padding: 0;
   height: 100%;
 }
 
 @media (max-width: 640px) {
-  .grid { padding: 8px; gap: 1px; }
+  .grid { gap: 1px; }
   .title { font-size: clamp(15px, 3vw, 17px); }
 }

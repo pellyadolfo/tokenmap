@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface Coin {
   id: string
@@ -46,19 +46,24 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [grid, setGrid] = useState({ rows: 1, cols: 1 })
+  const mainRef = useRef<HTMLDivElement>(null)
 
   const MIN_TILE = 12
 
   useEffect(() => {
+    const GAP = 1
+
     const updateGrid = () => {
-      const w = window.innerWidth
-      const h = Math.max(200, window.innerHeight - 150) // header + footer + padding
+      const el = mainRef.current
+      if (!el) return
+      const w = el.clientWidth
+      const h = el.clientHeight
       const tileCount = PER_PAGE
       let best = null
       for (let r = 1; r <= tileCount; r++) {
         const c = Math.ceil(tileCount / r)
-        const tileW = w / c
-        const tileH = h / r
+        const tileW = (w - GAP * (c - 1)) / c
+        const tileH = (h - GAP * (r - 1)) / r
         if (tileW < MIN_TILE || tileH < MIN_TILE) continue
         const score = Math.abs(tileW - tileH) / Math.max(tileW, tileH)
         if (best == null || score < best.score) best = { rows: r, cols: c, score }
@@ -122,7 +127,8 @@ export default function App() {
       )}
 
       <main
-        className="flex-1 grid gap-[1px] p-0 overflow-y-auto overflow-x-hidden"
+        ref={mainRef}
+        className="flex-1 grid gap-[1px] p-0 overflow-hidden"
         style={{
           gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
           gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
