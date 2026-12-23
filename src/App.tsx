@@ -15,7 +15,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const fetchPage = async (page: number, retries = 6): Promise<Coin[] | null> => {
   const url =
-    `/api/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${PER_PAGE}&page=${page}&sparkline=false&price_change_percentage=24h`
+    `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${PER_PAGE}&page=${page}&sparkline=false&price_change_percentage=24h`
   for (let i = 0; i < retries; i++) {
     try {
       const res = await fetch(url, { headers: { Accept: 'application/json' } })
